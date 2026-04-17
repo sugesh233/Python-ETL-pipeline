@@ -1,0 +1,63 @@
+============================================================
+  ETL PIPELINE REPORT
+  Run timestamp: 2026-04-17 16:06:09
+============================================================
+
+
+────────────────────────────────────────────────────────────
+  TRANSFORM STAGE
+────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────
+  1. Duplicate Removal
+────────────────────────────────────────────────────────────
+Removed 0 duplicate rows (kept 500)
+
+────────────────────────────────────────────────────────────
+  2. Column Dropping
+────────────────────────────────────────────────────────────
+Dropped columns: ['employee_id', 'hire_date_raw']
+
+────────────────────────────────────────────────────────────
+  3. Missing Value Profile
+────────────────────────────────────────────────────────────
+  salary                   :   23 missing (4.6%)
+  performance_score        :   21 missing (4.2%)
+
+────────────────────────────────────────────────────────────
+  4. Column Type Detection
+────────────────────────────────────────────────────────────
+Numeric    : ['age', 'salary', 'years_experience', 'performance_score']
+Categorical: ['department', 'gender', 'education_level']
+
+────────────────────────────────────────────────────────────
+  5. Feature Engineering
+────────────────────────────────────────────────────────────
+Created 'experience_ratio' = years_experience / age
+Created 'salary_per_year_exp' = salary / (years_experience + 1)
+Created 'perf_salary_index' = performance_score × salary / 1000
+
+────────────────────────────────────────────────────────────
+  6. Outlier Removal (IQR method)
+────────────────────────────────────────────────────────────
+Removed 28 outlier rows (kept 472)
+
+────────────────────────────────────────────────────────────
+  7. Scikit-learn Preprocessing Pipeline
+────────────────────────────────────────────────────────────
+Pipeline steps:
+  Numeric  → SimpleImputer(median) → StandardScaler
+  Categorical → SimpleImputer(most_frequent) → OneHotEncoder
+Output shape: 472 rows × 20 columns
+
+────────────────────────────────────────────────────────────
+  TRANSFORM COMPLETE
+────────────────────────────────────────────────────────────
+Final dataset: 472 rows × 20 features
+
+============================================================
+  OUTPUT FILES
+============================================================
+  Processed data : data/output\processed_data.csv
+  Pipeline report: data/output\pipeline_report.txt
+  Feature plots  : data/output\feature_distributions.png
